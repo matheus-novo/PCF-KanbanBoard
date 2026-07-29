@@ -5,16 +5,19 @@ import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea
 export interface IKanbanCard {
     id: string;
     titulo: string;
-    status: string;
+    descricao: string;
+    statusName: string;
+    statusId: number;
 }
 
 export interface IKanbanViewProps {
     itens: IKanbanCard[];
-    onCardDropped: (idDoCard: string, nomeDoNovoStatus: string) => void;
+    nomesColunas: string[];
+    onCardDropped: (idDoCard: string, idNovoStatus: number) => void;
 }
 
-export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, onCardDropped }) => {
-    
+export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, nomesColunas, onCardDropped }) => {
+
     // 1. Memória Local (Optimistic UI)
     // O React copia os dados do Power Apps e passa a gerenciar a movimentação localmente
     const [cardsLocais, setCardsLocais] = React.useState<IKanbanCard[]>([]);
@@ -24,7 +27,7 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, onCardDropped })
     }, [itens]);
 
     // As colunas fixas do nosso Kanban (Obrigatório que os dados do banco tenham esses mesmos nomes)
-    const colunas = ["Novo", "Em Andamento", "Concluído"];
+    //const colunas = ["Novo", "Em Andamento", "Concluído"];
 
     // 2. A Função Mágica que roda quando o usuário solta o card
     const onDragEnd = (result: DropResult) => {
@@ -36,16 +39,19 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, onCardDropped })
         // Se soltou exatamente no mesmo lugar onde pegou, não faz nada
         if (destination.droppableId === source.droppableId && destination.index === source.index) return;
 
-        const novoStatus = destination.droppableId;
+        const nomeColunaDestino = destination.droppableId;
+
+
+        const novoStatus = nomesColunas.indexOf(nomeColunaDestino);
 
         // 3. Atualizamos a tela do React na MESMA HORA (Sem piscar)
         const cardsAtualizados = cardsLocais.map(card => {
             if (card.id === draggableId) {
-                return { ...card, status: novoStatus };
+                return { ...card, statusId: novoStatus };
             }
             return card;
         });
-        
+
         setCardsLocais(cardsAtualizados);
 
         // 4. Gritamos para o index.ts: "O card trocou de coluna! Avise o Power Apps!"
@@ -55,27 +61,27 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, onCardDropped })
     return (
         // Contexto global que escuta o arrasto
         <DragDropContext onDragEnd={onDragEnd}>
-            <Stack horizontal tokens={{ childrenGap: 20 }} style={{ padding: 20, minHeight: '80vh' }}>
-                
+            <Stack horizontal tokens={{ childrenGap: 20 }} style={{ padding: 20, minHeight: '80vh', display: 'flex', justifyContent: 'center', width: '100%' }}>
+
                 {/* Loop para desenhar cada Coluna */}
-                {colunas.map((nomeColuna) => {
+                {nomesColunas.map((nomeColuna, index) => {
                     // Filtramos apenas os cards que pertencem a esta coluna
-                    const cardsDaColuna = cardsLocais.filter(c => c.status === nomeColuna);
+                    const cardsDaColuna = cardsLocais.filter(c => c.statusId === index);
 
                     return (
                         <Stack key={nomeColuna} style={{ width: 320, backgroundColor: '#f3f2f1', borderRadius: 8, padding: 15 }}>
-                            
-                            <Text variant="xLarge" style={{ fontWeight: '600', marginBottom: 15 }}>{nomeColuna}</Text>
-                            
+
+                            <Text variant="xLarge" style={{ fontWeight: '600', marginBottom: 15, textAlign: 'center', display:'block' }}>{nomeColuna}</Text>
+
                             {/* Área onde podemos soltar os itens */}
                             <Droppable droppableId={nomeColuna}>
                                 {(provided) => (
-                                    <div 
-                                        ref={provided.innerRef} 
+                                    <div
+                                        ref={provided.innerRef}
                                         {...provided.droppableProps}
                                         style={{ minHeight: 400 }} // Garante que a coluna tenha altura mesmo vazia
                                     >
-                                        
+
                                         {/* Loop para desenhar os Cards dentro da Coluna */}
                                         {cardsDaColuna.map((card, index) => (
                                             <Draggable key={card.id} draggableId={card.id} index={index}>
@@ -90,17 +96,17 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, onCardDropped })
                                                         }}
                                                     >
                                                         {/* O visual do nosso Card */}
-                                                        <DocumentCard style={{ padding: 16, cursor: 'grab', borderLeft: '4px solid #0078d4' }}>
+                                                        <DocumentCard style={{ padding: 16, cursor: 'grab', borderLeft: '4px solid #0078d4', margin:0 }}>
                                                             <Text variant="mediumPlus">{card.titulo}</Text>
                                                             <Text variant="small" style={{ color: '#605e5c', display: 'block', marginTop: 8 }}>
-                                                                ID: {card.id.substring(0, 8)}...
+                                                                {card.descricao.substring(0, 50)}...
                                                             </Text>
                                                         </DocumentCard>
                                                     </div>
                                                 )}
                                             </Draggable>
                                         ))}
-                                        
+
                                         {/* Espaço reservado para a animação do card caindo */}
                                         {provided.placeholder}
                                     </div>

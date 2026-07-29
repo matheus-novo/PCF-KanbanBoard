@@ -7,7 +7,7 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
     
     // Variáveis locais para guardar o resultado do arrasto temporariamente
     private idArrastado = "";
-    private statusDestino = "";
+    private statusDestino = 0;
 
     constructor() {
         //void
@@ -18,28 +18,32 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
     }
 
     public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
-        const dataset = context.parameters.tabelaKanban;
+        const dataset = context.parameters.tabelaCardsKanban;
         const listaCards: IKanbanCard[] = [];
+        const colunasDinamicas = context.parameters.nomesDasColunas.raw?.split(",") ?? ["Novo", "Em Andamento", "Concluído"];
 
         if (!dataset.loading) {
             dataset.sortedRecordIds.forEach((recordId) => {
                 const linha = dataset.records[recordId];
                 listaCards.push({
-                    id: linha.getFormattedValue("colunaId") ?? recordId,
-                    titulo: linha.getFormattedValue("colunaTitulo") ?? "Sem Título",
-                    status: linha.getFormattedValue("colunaStatus") ?? "Sem Status"
+                    id: linha.getFormattedValue("cardId") ?? recordId,
+                    titulo: linha.getFormattedValue("cardTitulo") ?? "Sem Título",
+                    descricao: linha.getFormattedValue("cardDescricao") ?? "Sem Descrição",
+                    statusName: linha.getFormattedValue("cardStatusName") ?? "Sem Status",
+                    statusId: linha.getValue("cardStatusId") as number ?? 0
                 });
             });
         }
 
         const props: IKanbanViewProps  = {
             itens: listaCards,
+            nomesColunas: colunasDinamicas,
             
             // Quando o React avisar que o card caiu na nova coluna...
-            onCardDropped: (idDoCard: string, nomeDoNovoStatus: string) => {
+            onCardDropped: (idDoCard: string, idNovoStatus: number) => {
                 // 1. Nós salvamos os valores nas variáveis globais da classe
                 this.idArrastado = idDoCard;
-                this.statusDestino = nomeDoNovoStatus;
+                this.statusDestino = idNovoStatus;
                 
                 // 2. Avisamos o Power Apps: "Opa, uma saída de dados mudou, leia o getOutputs e rode o OnChange!"
                 this.notifyOutputChanged();

@@ -19,15 +19,20 @@
     </external-service-usage>
     <!-- dataset node represents a set of entity records on CDS; allow more than one datasets -->
     <!-- 1. A ENTRADA DE DADOS: O Dataset -->
-    <data-set name="tabelaKanban" display-name-key="Tabela do Kanban">
-      <property-set name="colunaId" display-name-key="Coluna de ID" description-key="Mapeie o GUID/ID único" of-type="SingleLine.Text" usage="bound" required="true" />
-      <property-set name="colunaTitulo" display-name-key="Coluna de Título" description-key="Título do card" of-type="SingleLine.Text" usage="bound" required="true" />
-      <property-set name="colunaStatus" display-name-key="Coluna de Status" description-key="A coluna atual (ex: Novo, Concluído)" of-type="SingleLine.Text" usage="bound" required="true" />
+    <data-set name="tabelaCardsKanban" display-name-key="Tabela do Kanban">
+      <property-set name="cardId" display-name-key="Coluna de ID" description-key="Mapeie o GUID/ID único" of-type="SingleLine.Text" usage="bound" required="true" />
+      <property-set name="cardTitulo" display-name-key="Coluna de Título" description-key="Título do card" of-type="SingleLine.Text" usage="bound" required="true" />
+      <property-set name="cardDescricao" display-name-key="Coluna de Descrição" description-key="Descrição do card" of-type="SingleLine.Text" usage="bound" required="true" />
+      <property-set name="cardStatusName" display-name-key="Coluna de Status" description-key="A coluna atual (ex: Novo, Concluído)" of-type="SingleLine.Text" usage="bound" required="true" />
+      <property-set name="cardStatusId" display-name-key="Coluna de ID do Status" description-key="O ID da coluna de status" of-type="Whole.None" usage="bound" required="true" />
     </data-set>
+
+    <!-- Propriedade de Configuração (Input puro) -->
+    <property name="nomesDasColunas" display-name-key="Nomes das Colunas " description-key="Ex: A Fazer,Fazendo,Feito" of-type="SingleLine.Text" usage="input" required="true" default-value="Novo,Em Andamento,Concluído" />
 
     <!-- 2. A SAÍDA DE DADOS: Variáveis que o Canvas vai ler após o Drop -->
     <property name="itemArrastadoId" display-name-key="ID do Item Arrastado" description-key="O PCF preenche isso ao soltar o card" of-type="SingleLine.Text" usage="bound" required="false" />
-    <property name="novoStatus" display-name-key="Novo Status" description-key="O PCF preenche isso com o nome da nova coluna" of-type="SingleLine.Text" usage="bound" required="false" />
+    <property name="novoStatus" display-name-key="Novo Status" description-key="O PCF preenche isso com o ID da nova coluna" of-type="Whole.None" usage="bound" required="false" />
     <resources>
       <code path="index.ts" order="1"/>
       <platform-library name="React" version="16.14.0" />
