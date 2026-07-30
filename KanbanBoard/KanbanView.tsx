@@ -3,6 +3,7 @@ import { Stack, Text, DocumentCard } from '@fluentui/react';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 
 export interface IKanbanCard {
+    recordId: string;
     id: string;
     titulo: string;
     descricao: string;
@@ -14,16 +15,23 @@ export interface IKanbanViewProps {
     itens: IKanbanCard[];
     nomesColunas: string[];
     onCardDropped: (idDoCard: string, idNovoStatus: number) => void;
+    onCardClick: (idDoCard: string) => void;
 }
 
-export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, nomesColunas, onCardDropped }) => {
+export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, nomesColunas, onCardDropped, onCardClick }) => {
 
     // 1. Memória Local (Optimistic UI)
     // O React copia os dados do Power Apps e passa a gerenciar a movimentação localmente
     const [cardsLocais, setCardsLocais] = React.useState<IKanbanCard[]>([]);
 
     React.useEffect(() => {
-        setCardsLocais(itens);
+        const dadosDoBanco = JSON.stringify(itens);
+        const dadosNaTela = JSON.stringify(cardsLocais);
+
+        // Se forem iguais (ou seja, o nosso Optimistic UI já tinha acertado o novo status), NÃO RE-RENDERIZA!
+        if (dadosDoBanco !== dadosNaTela) {
+            setCardsLocais(itens);
+        }
     }, [itens]);
 
     // As colunas fixas do nosso Kanban (Obrigatório que os dados do banco tenham esses mesmos nomes)
@@ -71,7 +79,7 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, nomesColunas, on
                     return (
                         <Stack key={nomeColuna} style={{ width: 320, backgroundColor: '#f3f2f1', borderRadius: 8, padding: 15 }}>
 
-                            <Text variant="xLarge" style={{ fontWeight: '600', marginBottom: 15, textAlign: 'center', display:'block' }}>{nomeColuna}</Text>
+                            <Text variant="xLarge" style={{ fontWeight: '600', marginBottom: 15, textAlign: 'center', display: 'block' }}>{nomeColuna}</Text>
 
                             {/* Área onde podemos soltar os itens */}
                             <Droppable droppableId={nomeColuna}>
@@ -96,7 +104,10 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, nomesColunas, on
                                                         }}
                                                     >
                                                         {/* O visual do nosso Card */}
-                                                        <DocumentCard style={{ padding: 16, cursor: 'grab', borderLeft: '4px solid #0078d4', margin:0 }}>
+                                                        <DocumentCard
+                                                            style={{ padding: 16, cursor: 'grab', borderLeft: '4px solid #0078d4', margin: 0 }}
+                                                            onClick={() => onCardClick(card.recordId)}
+                                                        >
                                                             <Text variant="mediumPlus">{card.titulo}</Text>
                                                             <Text variant="small" style={{ color: '#605e5c', display: 'block', marginTop: 8 }}>
                                                                 {card.descricao.substring(0, 50)}...

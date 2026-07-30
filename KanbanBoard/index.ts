@@ -8,6 +8,8 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
     // Variáveis locais para guardar o resultado do arrasto temporariamente
     private idArrastado = "";
     private statusDestino = 0;
+    private ultimoEvento = "";
+    private ultimoEstadoRecarga = false;
 
     constructor() {
         //void
@@ -26,6 +28,7 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
             dataset.sortedRecordIds.forEach((recordId) => {
                 const linha = dataset.records[recordId];
                 listaCards.push({
+                    recordId: recordId,
                     id: linha.getFormattedValue("cardId") ?? recordId,
                     titulo: linha.getFormattedValue("cardTitulo") ?? "Sem Título",
                     descricao: linha.getFormattedValue("cardDescricao") ?? "Sem Descrição",
@@ -33,6 +36,12 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
                     statusId: linha.getValue("cardStatusId") as number ?? 0
                 });
             });
+        }
+
+        const gatilhoRecarga = context.parameters.recarregarDados.raw ?? false;
+        if (gatilhoRecarga !== this.ultimoEstadoRecarga) {
+            this.ultimoEstadoRecarga = gatilhoRecarga;
+            context.parameters.tabelaCardsKanban.refresh();
         }
 
         const props: IKanbanViewProps  = {
@@ -44,8 +53,14 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
                 // 1. Nós salvamos os valores nas variáveis globais da classe
                 this.idArrastado = idDoCard;
                 this.statusDestino = idNovoStatus;
-                
+                this.ultimoEvento = "DROP";
                 // 2. Avisamos o Power Apps: "Opa, uma saída de dados mudou, leia o getOutputs e rode o OnChange!"
+                this.notifyOutputChanged();
+            },
+
+            onCardClick:(idInterno: string) => {
+                context.parameters.tabelaCardsKanban.setSelectedRecordIds([idInterno]);
+                this.ultimoEvento = "CLIQUE";
                 this.notifyOutputChanged();
             }
         };
@@ -57,7 +72,8 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
         // 3. O Power Apps bate aqui e puxa os valores para as propriedades Bounds
         return {
             itemArrastadoId: this.idArrastado,
-            novoStatus: this.statusDestino
+            novoStatus: this.statusDestino,
+            ultimoEvento: this.ultimoEvento
         };
     }
 
