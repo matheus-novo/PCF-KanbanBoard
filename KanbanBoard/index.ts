@@ -65,7 +65,8 @@ export class KanbanBoard implements ComponentFramework.ReactControl<IInputs, IOu
                     descricao: linha.getFormattedValue("cardDescricao") ?? "Sem Descrição",
                     statusName: linha.getFormattedValue("cardStatusName") ?? colunasDinamicas[0],
                     statusId: (linha.getValue("cardStatusId") as number) ?? 0,
-                    ordem: (linha.getValue("cardOrdem") as number) ?? 0
+                    ordem: (linha.getValue("cardOrdem") as number) ?? 0,
+                    color: linha.getFormattedValue("cardColor") ?? "#0078D4"
                 });
             });
             this.ultimaListaCards = novaLista;

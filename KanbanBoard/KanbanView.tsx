@@ -10,6 +10,7 @@ export interface IKanbanCard {
     statusName: string;
     statusId: number;
     ordem: number;
+    color: string;
 }
 
 export interface IKanbanViewProps {
@@ -194,7 +195,7 @@ export const KanbanView: React.FC<IKanbanViewProps> = ({ itens, nomesColunas, on
                                                         }}
                                                     >
                                                         <DocumentCard
-                                                            style={{ padding: 16, cursor: 'grab', borderLeft: '4px solid #0078d4', margin: 0 }}
+                                                            style={{ padding: 16, cursor: 'grab', borderLeft: `4px solid ${card.color}`, margin: 0 }}
                                                             onClick={() => onCardClick(card.recordId)}
                                                         >
                                                             <Text variant="mediumPlus">{card.titulo}</Text>
